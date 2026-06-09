@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row align-items-center mb-5">
+        <div class="col-md-6">
+            <h1 class="fw-bold">About the Project</h1>
+            <p class="lead text-muted">
+                This system uses advanced audio signal processing to classify human emotions into 7 distinct categories: 
+                Angry, Disgust, Fear, Happy, Neutral, Sad, and Surprise.
+            </p>
+            <p>
+                We utilize <strong>Mel Frequency Cepstral Coefficients (MFCC)</strong> and <strong>Chroma features</strong> 
+                to capture the spectral and pitch-related characteristics of speech signals [cite: 19-20].
+            </p>
+        </div>
+        <div class="col-md-6">
+            <img src="https://placehold.co/600x400/png?text=Spectrogram+Analysis" class="img-fluid rounded shadow" alt="Spectrogram">
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="border-bottom pb-2">Methodology</h3>
+            <p class="mt-3">
+                The system follows a strict pipeline:
+                <ul>
+                    <li><strong>Input:</strong> Raw Audio (.wav)</li>
+                    <li><strong>Preprocessing:</strong> Silence removal and normalization [cite: 145-147].</li>
+                    <li><strong>Feature Extraction:</strong> MFCC (timbre) and Chroma (pitch)[cite: 151].</li>
+                    <li><strong>Classification:</strong> Multi-Layer Perceptron (MLP) Neural Network.</li>
+                </ul>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

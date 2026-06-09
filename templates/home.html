@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container text-center mt-5 pt-5">
+    <h1 class="display-3 fw-bold gradient-text mb-4">Understanding Emotion in Speech</h1>
+    <p class="lead text-muted mb-5">
+        Advanced Machine Learning to detect human emotions from audio signals.<br>
+        Powered by MFCC analysis and Deep Neural Networks.
+    </p>
+    
+    <div class="row justify-content-center gap-3">
+        <a href="/detector" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow">Try the Detector 🚀</a>
+        <a href="/dashboard" class="btn btn-outline-dark btn-lg px-5 py-3 rounded-pill">View Metrics 📊</a>
+    </div>
+
+    <div class="row mt-5 pt-5">
+        <div class="col-md-4">
+            <div class="card hover-card p-4">
+                <h3>🔍 Feature Extraction</h3>
+                <p>Analyzing MFCC, Chroma, and Mel Spectrograms.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card hover-card p-4">
+                <h3>⚡ Real-Time</h3>
+                <p>Instant processing using optimized Python backend.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card hover-card p-4">
+                <h3>🧠 Smart AI</h3>
+                <p>Trained on thousands of emotional speech samples.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
