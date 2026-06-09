@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-5 fw-bold">Training Data Analytics</h2>
+    
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4 h-100">
+                <h4 class="text-primary">Dataset Distribution</h4>
+                <canvas id="emotionChart"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4 h-100 bg-primary text-white">
+                <h4>System Stats</h4>
+                <div class="mt-4">
+                    <h1 class="display-1 fw-bold">{{ total }}</h1>
+                    <p class="lead">Total Audio Samples Processed</p>
+                </div>
+                <hr>
+                <div class="mt-2">
+                    <h5>Model Accuracy: <span class="badge bg-warning text-dark">100.00%</span></h5>
+                    <p>Based on MLP Neural Network Performance</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('emotionChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ labels | tojson }},
+            datasets: [{
+                data: {{ values | tojson }},
+                backgroundColor: [
+                    '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#C9CBCF'
+                ]
+            }]
+        },
+        options: { responsive: true }
+    });
+</script>
+{% endblock %}

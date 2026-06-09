@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h2 class="m-0">🎙️ Live Emotion Detector</h2>
+                </div>
+                <div class="card-body p-5 text-center">
+                    
+                    <!-- Tabs -->
+                    <ul class="nav nav-pills mb-4 justify-content-center" id="pills-tab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active rounded-pill" id="pills-upload-tab" data-bs-toggle="pill" data-bs-target="#pills-upload" type="button">Upload File</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link rounded-pill" id="pills-record-tab" data-bs-toggle="pill" data-bs-target="#pills-record" type="button">Live Record</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="pills-tabContent">
+                        
+                        <!-- OPTION 1: File Upload -->
+                        <div class="tab-pane fade show active" id="pills-upload" role="tabpanel">
+                            <form action="/detector" method="post" enctype="multipart/form-data">
+                                <div class="upload-box p-5 mb-4">
+                                    <input type="file" name="file" class="form-control form-control-lg" accept=".wav" required>
+                                    <p class="text-muted mt-2">Upload a .WAV file</p>
+                                </div>
+                                <button type="submit" class="btn btn-dark btn-lg w-100 py-3 rounded-pill">Analyze Upload</button>
+                            </form>
+                        </div>
+
+                        <!-- OPTION 2: Live Recording -->
+                        <div class="tab-pane fade" id="pills-record" role="tabpanel">
+                            <div class="p-5 mb-4 border rounded bg-light">
+                                <button id="recordBtn" class="btn btn-danger btn-lg rounded-circle p-4 shadow-lg mb-3 position-relative">
+                                    🎤
+                                </button>
+                                <p id="statusText" class="lead text-muted">Tap mic to start recording</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Result Display -->
+                    <div id="resultSection" class="mt-5 animate-fade-in" style="display: {% if prediction_text %}block{% else %}none{% endif %};">
+                        <h5 class="text-muted">Detected Emotion:</h5>
+                        <h1 class="display-2 fw-bold gradient-text" id="emotionResult">{{ prediction_text }}</h1>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Script for WAV Recording -->
+<script>
+    let mediaRecorder;
+    let audioChunks = [];
+    let isRecording = false;
+    
+    const recordBtn = document.getElementById('recordBtn');
+    const statusText = document.getElementById('statusText');
+    const resultSection = document.getElementById('resultSection');
+    const emotionResult = document.getElementById('emotionResult');
+
+    // --- HELPER: Convert AudioBuffer to WAV Blob ---
+    function bufferToWave(abuffer, len) {
+        let numOfChan = abuffer.numberOfChannels,
+            length = len * numOfChan * 2 + 44,
+            buffer = new ArrayBuffer(length),
+            view = new DataView(buffer),
+            channels = [], i, sample, offset = 0, pos = 0;
+
+        // Write WAV Header
+        setUint32(0x46464952);                         // "RIFF"
+        setUint32(length - 8);                         // file length - 8
+        setUint32(0x45564157);                         // "WAVE"
+
+        setUint32(0x20746d66);                         // "fmt " chunk
+        setUint32(16);                                 // length = 16
+        setUint16(1);                                  // PCM (uncompressed)
+        setUint16(numOfChan);
+        setUint32(abuffer.sampleRate);
+        setUint32(abuffer.sampleRate * 2 * numOfChan); // avg. bytes/sec
+        setUint16(numOfChan * 2);                      // block-align
+        setUint16(16);                                 // 16-bit (hardcoded in this parser)
+
+        setUint32(0x61746164);                         // "data" - chunk
+        setUint32(length - pos - 4);                   // chunk length
+
+        // Write Interleaved Data
+        for(i = 0; i < abuffer.numberOfChannels; i++)
+            channels.push(abuffer.getChannelData(i));
+
+        while(pos < len) {
+            for(i = 0; i < numOfChan; i++) {             // interleave channels
+                sample = Math.max(-1, Math.min(1, channels[i][pos])); // clamp
+                sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767)|0; // scale to 16-bit signed int
+                view.setInt16(44 + offset, sample, true);          // write 16-bit sample
+                offset += 2;
+            }
+            pos++;
+        }
+
+        return new Blob([buffer], {type: "audio/wav"});
+
+        function setUint16(data) { view.setUint16(pos, data, true); pos += 2; }
+        function setUint32(data) { view.setUint32(pos, data, true); pos += 4; }
+    }
+
+    // --- MAIN RECORDER LOGIC ---
+    recordBtn.addEventListener('click', async () => {
+        if (!isRecording) {
+            // Start Recording
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                window.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const source = window.audioContext.createMediaStreamSource(stream);
+                const processor = window.audioContext.createScriptProcessor(4096, 1, 1);
+
+                window.audioChunks = []; // Clear previous data
+                
+                source.connect(processor);
+                processor.connect(window.audioContext.destination);
+
+                processor.onaudioprocess = function(e) {
+                    // Keep raw float data
+                    if (!isRecording) return;
+                    const channelData = e.inputBuffer.getChannelData(0);
+                    window.audioChunks.push(new Float32Array(channelData));
+                };
+
+                window.currentStream = stream;
+                window.currentProcessor = processor;
+                window.currentSource = source;
+
+                isRecording = true;
+                statusText.textContent = "Recording... Tap to stop.";
+                recordBtn.classList.add("pulse-animation");
+            
+            } catch (err) {
+                console.error("Mic Error:", err);
+                statusText.textContent = "Error accessing microphone.";
+            }
+
+        } else {
+            // Stop Recording
+            isRecording = false;
+            statusText.textContent = "Processing...";
+            recordBtn.classList.remove("pulse-animation");
+
+            // Stop Stream
+            if (window.currentStream) {
+                window.currentStream.getTracks().forEach(track => track.stop());
+            }
+            if (window.currentProcessor && window.currentSource) {
+                window.currentProcessor.disconnect();
+                window.currentSource.disconnect();
+            }
+
+            // Flatten data and convert to WAV
+            if (window.audioChunks.length > 0) {
+                const totalLength = window.audioChunks.reduce((acc, chunk) => acc + chunk.length, 0);
+                const audioBuffer = window.audioContext.createBuffer(1, totalLength, window.audioContext.sampleRate);
+                const channelData = audioBuffer.getChannelData(0);
+                
+                let offset = 0;
+                for (let chunk of window.audioChunks) {
+                    channelData.set(chunk, offset);
+                    offset += chunk.length;
+                }
+
+                // Convert to real WAV blob
+                const wavBlob = bufferToWave(audioBuffer, totalLength);
+                sendAudioToServer(wavBlob);
+            }
+        }
+    });
+
+    async function sendAudioToServer(blob) {
+        const formData = new FormData();
+        formData.append('file', blob, 'live_audio.wav');
+
+        try {
+            const response = await fetch('/detector', {
+                method: 'POST',
+                body: formData,
+                headers: { 'Accept': 'application/json' }
+            });
+
+            const data = await response.json();
+            
+            emotionResult.textContent = data.emotion;
+            resultSection.style.display = 'block';
+            statusText.textContent = "Tap mic to record again";
+
+            // Optional: color code results
+            const emotion = data.emotion.toLowerCase();
+            emotionResult.className = `display-2 fw-bold gradient-text ${emotion}`;
+
+        } catch (error) {
+            console.error('Error:', error);
+            statusText.textContent = "Error processing audio.";
+        }
+    }
+</script>
+{% endblock %}
