@@ -55,5 +55,5 @@ This project aims to recognize and classify human emotions from speech audio rec
 * Multilingual emotion recognition
 
 ## Author
-
 Siddharth Gunjala
+
