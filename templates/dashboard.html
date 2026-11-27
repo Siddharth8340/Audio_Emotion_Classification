@@ -43,4 +43,36 @@
         options: { responsive: true }
     });
 </script>
+    <div class="row mb-5">
+        <div class="col-md-7">
+            <div class="card shadow-sm p-4 h-100">
+                <h4 class="text-primary">Samples per Emotion</h4>
+                {% set colors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#C9CBCF'] %}
+                {% for i in range(labels|length) %}
+                    {% set pct = (values[i] / total * 100) if total else 0 %}
+                    <div class="stat-row">
+                        <div class="stat-row-head">
+                            <span><i class="stat-dot" style="background: {{ colors[i % 7] }};"></i>{{ labels[i] }}</span>
+                            <span class="stat-count">{{ values[i] }} &middot; {{ pct|round(1) }}%</span>
+                        </div>
+                        <div class="stat-bar">
+                            <div class="stat-bar-fill" style="width: {{ pct|round(1) }}%; background: {{ colors[i % 7] }};"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="card shadow-sm p-4 h-100">
+                <h4 class="text-primary">Pipeline Summary</h4>
+                <ul class="pipeline-list">
+                    <li><strong>Input</strong><span>Raw audio (.wav)</span></li>
+                    <li><strong>Preprocessing</strong><span>Silence removal &amp; normalization</span></li>
+                    <li><strong>Features</strong><span>MFCC &amp; Chroma</span></li>
+                    <li><strong>Classifier</strong><span>MLP Neural Network</span></li>
+                    <li><strong>Output</strong><span>7 emotion classes</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
 {% endblock %}

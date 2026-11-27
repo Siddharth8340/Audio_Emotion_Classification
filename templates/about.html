@@ -12,10 +12,12 @@
                 We utilize <strong>Mel Frequency Cepstral Coefficients (MFCC)</strong> and <strong>Chroma features</strong> 
                 to capture the spectral and pitch-related characteristics of speech signals [cite: 19-20].
             </p>
-        </div>
+        </div>  
         <div class="col-md-6">
-            <img src="https://placehold.co/600x400/png?text=Spectrogram+Analysis" class="img-fluid rounded shadow" alt="Spectrogram">
-        </div>
+    <img src="{{ url_for('static', filename='images/spectrogram.png') }}"
+         class="img-fluid rounded shadow"
+         alt="Spectrogram Analysis">
+</div>
     </div>
 
     <div class="row mt-5">
@@ -33,4 +35,40 @@
         </div>
     </div>
 </div>
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="border-bottom pb-2">Project Objectives</h3>
+            <div class="row g-3 mt-2">
+                <div class="col-12 col-md-6 col-lg-4"><div class="about-card"><span class="about-icon">🎧</span><p>Process and analyze speech audio data</p></div></div>
+                <div class="col-12 col-md-6 col-lg-4"><div class="about-card"><span class="about-icon">🔍</span><p>Extract meaningful audio features</p></div></div>
+                <div class="col-12 col-md-6 col-lg-4"><div class="about-card"><span class="about-icon">🧠</span><p>Train machine learning models for emotion recognition</p></div></div>
+                <div class="col-12 col-md-6 col-lg-6"><div class="about-card"><span class="about-icon">📊</span><p>Evaluate model performance using standard metrics</p></div></div>
+                <div class="col-12 col-md-6 col-lg-6"><div class="about-card"><span class="about-icon">🎯</span><p>Predict emotions from unseen audio samples</p></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="border-bottom pb-2">Future Scope</h3>
+            <div class="future-tags mt-3">
+                <span>Deep Learning-based models</span>
+                <span>Multilingual emotion recognition</span>
+                <span>Cloud deployment</span>
+                <span>Larger and more varied datasets</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5 justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <!-- <div class="author-card">
+                <span class="author-avatar">SG</span>
+                <div>
+                    <small class="text-muted">Developed by</small>
+                    <h5 class="mb-0">Siddharth Gunjala</h5>
+                </div>
+            </div> -->
+        </div>
+    </div>
 {% endblock %}
