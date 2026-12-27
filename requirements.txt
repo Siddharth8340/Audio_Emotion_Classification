@@ -1,0 +1,8 @@
+Flask
+numpy
+librosa
+soundfile
+joblib
+scikit-learn==1.8.0
+reportlab
+vosk==0.3.45

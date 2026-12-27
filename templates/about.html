@@ -1,40 +1,52 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="container mt-5">
+<div class="container my-5">
     <div class="row align-items-center mb-5">
         <div class="col-md-6">
             <h1 class="fw-bold">About the Project</h1>
             <p class="lead text-muted">
-                This system uses advanced audio signal processing to classify human emotions into 7 distinct categories: 
-                Angry, Disgust, Fear, Happy, Neutral, Sad, and Surprise.
+                How does the sound of a voice change when someone says the same words with different emotions?
+                AudioVoice AI compares each recording with seven patterns of vocal expression.
             </p>
             <p>
-                We utilize <strong>Mel Frequency Cepstral Coefficients (MFCC)</strong> and <strong>Chroma features</strong> 
-                to capture the spectral and pitch-related characteristics of speech signals [cite: 19-20].
+                The model scores anger, disgust, fear, happiness, neutrality, sadness and surprise.
+                The timeline lets you hear where the strongest prediction changes.
             </p>
         </div>  
         <div class="col-md-6">
-    <img src="{{ url_for('static', filename='images/spectrogram.png') }}"
-         class="img-fluid rounded shadow"
-         alt="Spectrogram Analysis">
-</div>
+            <img src="{{ url_for('static', filename='speech-spectrum.png') }}"
+                 class="img-fluid d-block mx-auto rounded-4 shadow-sm" width="720" height="455"
+                 alt="Speech waveform and mel spectrogram showing how a recorded voice changes over time.">
+        </div>
     </div>
 
     <div class="row mt-5">
         <div class="col-12">
-            <h3 class="border-bottom pb-2">Methodology</h3>
-            <p class="mt-3">
-                The system follows a strict pipeline:
-                <ul>
-                    <li><strong>Input:</strong> Raw Audio (.wav)</li>
-                    <li><strong>Preprocessing:</strong> Silence removal and normalization [cite: 145-147].</li>
-                    <li><strong>Feature Extraction:</strong> MFCC (timbre) and Chroma (pitch)[cite: 151].</li>
-                    <li><strong>Classification:</strong> Multi-Layer Perceptron (MLP) Neural Network.</li>
-                </ul>
-            </p>
+            <h2 class="h3 border-bottom pb-2">How the analysis works</h2>
+            <ol class="mt-3">
+                <li class="mb-2"><strong>Capture speech.</strong> Record or upload up to two minutes of audio. During recording, the detector updates its estimate about every three seconds.</li>
+                <li class="mb-2"><strong>Prepare the audio.</strong> Optional noise reduction lowers steady sounds such as a fan. The app splits speech into roughly three-second segments and marks very quiet ones on the timeline.</li>
+                <li class="mb-2"><strong>Measure the voice.</strong> Librosa extracts 40 MFCCs, 12 chroma values and 128 mel spectrogram values. Together they describe tone, pitch patterns and how sound energy spreads across frequencies.</li>
+                <li><strong>Compare seven emotions.</strong> A Random Forest scores each active segment. The final result averages those scores, giving longer segments more weight.</li>
+            </ol>
         </div>
     </div>
-</div>
+    <div class="row g-4 mt-2">
+        <div class="col-md-6">
+            <section class="card h-100 p-4">
+                <h2 class="h4">What does confidence mean?</h2>
+                <p>For example, a 60% score for happiness means the model assigned that label 60% of the total score. It does not mean the speaker felt happy for 60% of the recording.</p>
+                <p class="mb-0">A speaker’s accent, delivery and surroundings can affect the prediction. A recording alone cannot establish how someone feels.</p>
+            </section>
+        </div>
+        <div class="col-md-6">
+            <section class="card h-100 p-4">
+                <h2 class="h4">Transcripts and saved results</h2>
+                <p>Vosk can transcribe English speech offline after the initial model download. The emotion classifier uses the sound of your voice independently of the transcript.</p>
+                <p class="mb-0">The app saves up to 50 results per browser in SQLite, including requested transcripts. History excludes raw audio. Visit the <a href="{{ url_for('dashboard') }}">dashboard</a> to download PDF reports or clear your history.</p>
+            </section>
+        </div>
+    </div>
     <div class="row mt-5">
         <div class="col-12">
             <h3 class="border-bottom pb-2">Project Objectives</h3>
@@ -48,7 +60,7 @@
         </div>
     </div>
 
-    <div class="row mt-5">
+    <!-- <div class="row mt-5">
         <div class="col-12">
             <h3 class="border-bottom pb-2">Future Scope</h3>
             <div class="future-tags mt-3">
@@ -58,7 +70,7 @@
                 <span>Larger and more varied datasets</span>
             </div>
         </div>
-    </div>
+    </div> -->
 
     <div class="row mt-5 justify-content-center">
         <div class="col-md-8 col-lg-6">
@@ -71,4 +83,5 @@
             </div> -->
         </div>
     </div>
+</div>
 {% endblock %}
