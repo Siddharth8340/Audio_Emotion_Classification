@@ -4,8 +4,6 @@
 
 **Supported labels** — 😠 Angry · 🤢 Disgust · 😨 Fear · 😊 Happy · 😐 Neutral · 😢 Sad · 😮 Surprise
 
-![Waveform and mel spectrogram of a speech sample from the project](static/speech-spectrum.png)
-
 ## Quick start on Windows
 
 Open PowerShell in the project root. With the existing virtual environment and trained model, run
@@ -98,14 +96,6 @@ The script splits examples 80/20 with `random_state=42`, compares an RBF SVM, Ra
 
 The split is by recording, so the same speaker can appear on both sides. The test split also determines the winner. Treat the printed accuracy as a comparison between models. Evaluating performance on new speakers requires a separate set of speakers excluded from training and selection.
 
-## Tests
-
-```powershell
-.\venv\Scripts\python.exe -B -m unittest test_studio
-```
-
-The integration test uses a temporary SQLite database. It checks page loading, quiet audio handling, live previews, probability totals, transcription, PDF generation, browser isolation and history deletion. It requires a working classifier and access to the Vosk model. Check microphone permissions and playback separately in a browser.
-
 ## Project files
 
 | Path | Purpose |
@@ -116,7 +106,6 @@ The integration test uses a temporary SQLite database. It checks page loading, q
 | [train_models.py](train_models.py) | Model comparison and serialization with Joblib |
 | [templates/](templates/) | Navigation, home, detector, dashboard and About pages |
 | [static/](static/) | Browser recording, playback, charts, styles and speech visualization |
-| [test_studio.py](test_studio.py) | Flask integration test |
 | [requirements.txt](requirements.txt) | Python dependencies |
 
 ## Troubleshooting
